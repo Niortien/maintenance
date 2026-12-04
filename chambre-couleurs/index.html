@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Couleurs pour ma chambre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme, chaleureux, pratique — un conseiller en décoration qui montre plutôt qu'il ne parle
+   IDEA: le nuancier de peinture : on tire une carte et la chambre change de couleur
+   PICTURE: une chambre dessinée en perspective dont les murs, le linge et le tapis prennent la palette choisie
+   COLOUR and TYPE: fond blanc franc, encre presque noire, la couleur vient uniquement des palettes ; Manrope 800 + Manrope
+   LAYOUT: chambre en grand, carte de la palette à côté ; puis les 6 cartes du nuancier, conseils, calcul de peinture */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191c,#eef0f2);--mute:light-dark(#5d636b,#a7adb5);--line:light-dark(#e4e6e9,#2a2e34);--card:light-dark(#f6f7f8,#1a1d21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:0 0 18px;text-wrap:balance}
+h3{font-size:20px;margin:0 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}
+.lead{color:var(--mute);font-size:17px}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:stretch;margin-top:22px}
+.room{border-radius:18px;overflow:hidden;background:#ddd;aspect-ratio:800/520;box-shadow:0 18px 40px -22px rgba(0,0,0,.45)}
+.room svg{display:block;width:100%;height:100%}
+.room svg *{transition:fill .5s ease}
+@media(prefers-reduced-motion:reduce){.room svg *{transition:none}}
+.panel{background:var(--card);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.mood{color:var(--mute);font-weight:600;font-size:14px}
+.sw{display:grid;gap:8px}
+.sw div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center}
+.sw i{height:44px;border-radius:10px;border:1px solid rgba(0,0,0,.12)}
+.sw b{font-weight:600;display:block;font-size:15px}.sw small{color:var(--mute);font-size:13px}
+.sw code{font:600 13px ui-monospace,monospace;white-space:nowrap;color:var(--mute)}
+.tip{font-size:15px;border-top:1px solid var(--line);padding-top:12px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips button,.btn{font:600 14px Manrope,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;min-height:44px;padding:0 16px 0 8px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.chips button span{width:28px;height:28px;border-radius:50%;flex:none}
+.chips button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{all:unset;cursor:pointer;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.card:focus-visible{outline:3px solid #3b82f6}
+.card .strip{display:grid;grid-template-columns:3fr 2fr 1fr;height:120px}
+.card .txt{padding:16px}
+.card .txt p{font-size:14px;color:var(--mute);margin:0}
+.card[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px}
+.tips div{border-top:3px solid var(--ink);padding-top:12px}
+.tips p{font-size:15px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{font-weight:600;font-size:14px;display:grid;gap:6px}
+input{font:16px Manrope,sans-serif;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
+.res{background:var(--card);border-radius:18px;padding:24px}
+.big{font-size:clamp(36px,6vw,52px);font-weight:800;line-height:1;white-space:nowrap}
+.res table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+.res td{padding:8px 0;border-top:1px solid var(--line)}.res td:last-child{text-align:right;white-space:nowrap;font-weight:600}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:860px){.hero,.calc{grid-template-columns:1fr}}
+@media(max-width:600px){.fields{grid-template-columns:1fr 1fr}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>Six palettes pour repeindre votre chambre</h1>
+<p class="lead">Touchez une couleur : la chambre se repeint pour vous montrer le rendu. Chaque palette donne la couleur du mur principal, des autres murs, du plafond, des boiseries et des textiles.</p>
+</div></header>
+
+<main>
+<section class="band" style="padding-top:8px"><div class="wrap">
+<div class="hero">
+  <div>
+    <div class="room" id="room">
+<svg viewBox="0 0 800 520" role="img" aria-label="Aperçu de la chambre avec la palette choisie">
+  <defs>
+    <linearGradient id="sun" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>
+    <pattern id="planks" width="80" height="520" patternUnits="userSpaceOnUse"><rect width="80" height="520" fill="none"/><line x1="0" y1="0" x2="0" y2="520" stroke="rgba(0,0,0,.08)" stroke-width="2"/></pattern>
+  </defs>
+  <polygon points="0,0 800,0 700,60 140,60" class="f-ceil"/>
+  <polygon points="0,0 140,60 140,400 0,520" class="f-wall"/>
+  <polygon points="0,0 140,60 140,400 0,520" fill="rgba(0,0,0,.10)"/>
+  <polygon points="800,0 700,60 700,400 800,520" class="f-wall"/>
+  <polygon points="800,0 700,60 700,400 800,520" fill="rgba(0,0,0,.18)"/>
+  <rect x="140" y="60" width="560" height="340" class="f-accent"/>
+  <!-- window on left wall -->
+  <polygon points="30,95 110,125 110,300 30,330" class="f-trim"/>
+  <polygon points="40,108 100,131 100,292 40,316" fill="url(#glass)"/>
+  <line x1="70" y1="120" x2="70" y2="304" class="s-trim" stroke-width="5"/>
+  <polygon points="140,140 260,400 140,400" fill="url(#sun)" opacity=".5"/>
+  <!-- skirting -->
+  <rect x="140" y="390" width="560" height="10" class="f-trim"/>
+  <polygon points="0,506 140,390 140,400 0,520" class="f-trim"/>
+  <polygon points="800,506 700,390 700,400 800,520" class="f-trim"/>
+  <!-- floor -->
+  <polygon points="0,520 140,400 700,400 800,520" class="f-floor"/>
+  <polygon points="0,520 140,400 700,400 800,520" fill="url(#planks)"/>
+  <!-- rug -->
+  <polygon points="200,430 640,430 700,505 140,505" class="f-rug"/>
+  <polygon points="200,430 640,430 700,505 140,505" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-dasharray="2 8"/>
+  <!-- artwork -->
+  <rect x="352" y="120" width="136" height="96" rx="3" class="f-trim"/>
+  <rect x="360" y="128" width="120" height="80" fill="#fbfaf7"/>
+  <circle cx="400" cy="168" r="22" class="f-textile"/>
+  <rect x="418" y="150" width="44" height="44" class="f-wall" opacity=".9"/>
+  <!-- nightstands + lamps -->
+  <g id="ns"><rect x="214" y="322" width="70" height="68" rx="4" class="f-trim"/><rect x="214" y="322" width="70" height="8" fill="rgba(255,255,255,.25)"/><line x1="230" y1="352" x2="268" y2="352" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
+  <rect x="245" y="282" width="6" height="40" fill="#3b3b3b"/><polygon points="228,258 268,258 276,288 220,288" fill="#fbf3df"/><ellipse cx="248" cy="300" rx="52" ry="22" fill="#fff6d8" opacity=".25"/></g>
+  <use href="#ns" transform="translate(342 0)"/>
+  <!-- headboard -->
+  <rect x="300" y="236" width="240" height="120" rx="14" class="f-head"/>
+  <rect x="300" y="236" width="240" height="10" rx="5" fill="rgba(255,255,255,.18)"/>
+  <!-- bed -->
+  <polygon points="296,330 544,330 600,440 240,440" class="f-linen"/>
+  <polygon points="240,440 600,440 600,460 240,460" fill="rgba(0,0,0,.18)"/>
+  <ellipse cx="370" cy="322" rx="56" ry="18" class="f-linen" stroke="rgba(0,0,0,.08)"/>
+  <ellipse cx="470" cy="322" rx="56" ry="18" class="f-linen" stroke="rgba(0,0,0,.08)"/>
+  <ellipse cx="420" cy="332" rx="40" ry="14" class="f-textile"/>
+  <polygon points="262,396 578,396 600,440 240,440" class="f-textile"/>
+  <polygon points="240,440 600,440 600,460 240,460" class="f-textile" opacity=".75"/>
+  <!-- plant -->
+  <polygon points="630,360 680,360 672,400 638,400" class="f-pot"/>
+  <g fill="#4f7d4a"><ellipse cx="640" cy="320" rx="14" ry="40" transform="rotate(-25 640 320)"/><ellipse cx="670" cy="318" rx="14" ry="42" transform="rotate(22 670 318)"/><ellipse cx="655" cy="300" rx="12" ry="48"/></g>
+  <g fill="#6d9b5f"><ellipse cx="648" cy="330" rx="8" ry="30" transform="rotate(-10 648 330)"/></g>
+</svg>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Choisir une palette"></div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+<h2>Le nuancier complet</h2>
+<div class="deck" id="deck"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Réussir la peinture d'une chambre</h2>
+<div class="tips">
+  <div><h3>La règle 60-30-10</h3><p>60 % pour la couleur des murs, 30 % pour la couleur forte (souvent le mur derrière le lit), 10 % pour une touche vive dans les coussins, le plaid ou un cadre.</p></div>
+  <div><h3>Le mur derrière le lit</h3><p>C'est le meilleur endroit pour la couleur foncée ou chaude : on ne la voit pas allongé, elle encadre le lit et ne rend pas la pièce étouffante.</p></div>
+  <div><h3>La lumière change tout</h3><p>Chambre sombre ou au nord : préférez les tons chauds et clairs. Chambre très ensoleillée et chaude : les verts, bleus et gris frais donnent une sensation de fraîcheur.</p></div>
+  <div><h3>Finition</h3><p>Mat ou velours pour les murs (cache les défauts, rendu doux). Satin pour les portes, fenêtres et plinthes, plus facile à nettoyer. Plafond toujours en mat.</p></div>
+  <div><h3>Testez avant</h3><p>Les codes affichés ici sont approximatifs : faites mélanger un petit pot testeur au magasin, peignez un carré de 50 cm et regardez-le le matin et le soir.</p></div>
+  <div><h3>Dans l'ordre</h3><p>Lessivez, rebouchez, poncez, sous-couche si le mur change beaucoup de couleur. Puis plafond, murs, et boiseries en dernier. Comptez deux couches.</p></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+<h2>Combien de peinture acheter ?</h2>
+<div class="calc">
+  <form id="f" class="fields" novalidate>
+    <label>Longueur (m)<input id="L" type="number" inputmode="decimal" min="1" step="0.1" value="4"></label>
+    <label>Largeur (m)<input id="W" type="number" inputmode="decimal" min="1" step="0.1" value="3.5"></label>
+    <label>Hauteur (m)<input id="H" type="number" inputmode="decimal" min="1" step="0.1" value="2.6"></label>
+    <label>Portes<input id="D" type="number" inputmode="numeric" min="0" step="1" value="1"></label>
+    <label>Fenêtres<input id="N" type="number" inputmode="numeric" min="0" step="1" value="1"></label>
+    <label>Couches<input id="C" type="number" inputmode="numeric" min="1" step="1" value="2"></label>
+  </form>
+  <div class="res">
+    <div class="mood">Total à prévoir</div>
+    <div class="big" id="tot">–</div>
+    <table id="tab"></table>
+    <p class="note">Calcul sur 10 m² par litre et par couche, portes 1,8 m², fenêtres 1,5 m². Ajoutez environ 10 % de marge ; le mur d'accent est le mur côté largeur, derrière le lit.</p>
+  </div>
+</div>
+</div></section>
+</main>
+
+<script>
+{
+const P=[
+ {id:'terracotta',nom:'Terracotta douce',amb:'Chaleureux et cocooning',
+  d:'Un mur terre cuite derrière le lit, des murs couleur lin et des touches ocre. Idéal pour une chambre peu lumineuse.',
+  c:{accent:'#C47A57',wall:'#EDE2D3',ceil:'#FAF6F0',trim:'#B89470',head:'#7A4A33',linen:'#F7F1E8',textile:'#D9A441',rug:'#C9B08E',floor:'#B98B5E',pot:'#A65A3A'},
+  r:[['accent','Mur derrière le lit','Terracotta'],['wall','Autres murs','Lin'],['ceil','Plafond','Blanc cassé'],['trim','Bois et plinthes','Chêne clair'],['textile','Touche de 10 %','Ocre']],
+  t:'Peignez le terracotta en velours : il prend une belle profondeur le soir sous une lampe à lumière chaude.'},
+ {id:'sauge',nom:'Vert sauge',amb:'Apaisant et naturel',
+  d:'Un vert grisé très doux qui repose les yeux, avec du bois clair et du blanc. La palette la plus reposante pour dormir.',
+  c:{accent:'#93A88B',wall:'#E6E9DF',ceil:'#F8F8F3',trim:'#D8C4A2',head:'#C7AE86',linen:'#FBFBF7',textile:'#D7B46A',rug:'#E2D7C3',floor:'#C9A27A',pot:'#EDE6DA'},
+  r:[['accent','Mur derrière le lit','Vert sauge'],['wall','Autres murs','Blanc vert'],['ceil','Plafond','Blanc pur'],['trim','Bois et plinthes','Bois naturel'],['textile','Touche de 10 %','Moutarde douce']],
+  t:'Parfait dans une chambre chaude et lumineuse : le vert donne une impression de fraîcheur.'},
+ {id:'nuit',nom:'Bleu nuit',amb:'Élégant et enveloppant',
+  d:'Un bleu profond derrière le lit, des murs gris perle et des détails dorés. Une ambiance d\'hôtel chic.',
+  c:{accent:'#22304D',wall:'#D9DDE3',ceil:'#F6F7F9',trim:'#C9A45C',head:'#B9A27A',linen:'#F4F5F7',textile:'#C9A45C',rug:'#8C95A6',floor:'#8A6A4F',pot:'#C9A45C'},
+  r:[['accent','Mur derrière le lit','Bleu nuit'],['wall','Autres murs','Gris perle'],['ceil','Plafond','Blanc froid'],['trim','Détails','Laiton doré'],['textile','Touche de 10 %','Moutarde dorée']],
+  t:'Le bleu nuit demande une bonne sous-couche teintée et au moins deux couches pour un rendu uniforme.'},
+ {id:'rose',nom:'Rose poudré',amb:'Doux et romantique',
+  d:'Un rose très pâle tirant sur le beige, réveillé par un bordeaux profond. Doux sans faire chambre d\'enfant.',
+  c:{accent:'#E3BFB5',wall:'#F2E9E3',ceil:'#FCF9F7',trim:'#EFE6DE',head:'#7A2E3A',linen:'#FFFDFB',textile:'#7A2E3A',rug:'#D9C4B8',floor:'#C4A383',pot:'#F2E9E3'},
+  r:[['accent','Mur derrière le lit','Rose poudré'],['wall','Autres murs','Beige rosé'],['ceil','Plafond','Blanc chaud'],['trim','Bois et plinthes','Blanc crème'],['textile','Touche de 10 %','Bordeaux']],
+  t:'Choisissez un rose qui contient un peu de gris ou de beige : il restera élégant en grand aplat.'},
+ {id:'mer',nom:'Bleu-gris et sable',amb:'Lumineux et frais',
+  d:'Un bleu-gris clair, beaucoup de blanc et des tons sable. Agrandit visuellement une petite chambre.',
+  c:{accent:'#8EA7B6',wall:'#F2F4F2',ceil:'#FFFFFF',trim:'#FFFFFF',head:'#D8C7A8',linen:'#FFFFFF',textile:'#5E7F93',rug:'#D8C7A8',floor:'#D2B48F',pot:'#D8C7A8'},
+  r:[['accent','Mur derrière le lit','Bleu-gris'],['wall','Autres murs','Blanc doux'],['ceil','Plafond','Blanc pur'],['head','Tête de lit et tapis','Sable'],['textile','Touche de 10 %','Bleu ardoise']],
+  t:'Pour une petite pièce : gardez le plafond et les boiseries dans le même blanc que les murs, la chambre paraîtra plus haute.'},
+ {id:'indigo',nom:'Terre et indigo',amb:'Chaud, artisanal, plein de caractère',
+  d:'Un indigo profond inspiré des tissus teints, des murs sable et des touches ocre. Très beau avec du bois foncé et du rotin.',
+  c:{accent:'#2F3D6E',wall:'#E9DAC0',ceil:'#FAF5EC',trim:'#6B4A2F',head:'#C9973F',linen:'#F8F2E7',textile:'#C9973F',rug:'#B5683D',floor:'#7A5435',pot:'#B5683D'},
+  r:[['accent','Mur derrière le lit','Indigo'],['wall','Autres murs','Sable'],['ceil','Plafond','Blanc chaud'],['trim','Bois et plinthes','Bois foncé'],['textile','Touche de 10 %','Ocre']],
+  t:'L\'indigo peut aussi se poser seulement à mi-hauteur (1,20 m) sur tous les murs, avec du sable au-dessus.'}
+];
+const room=document.getElementById('room'),panel=document.getElementById('panel'),chips=document.getElementById('chips'),deck=document.getElementById('deck');
+const keys=['accent','wall','ceil','trim','head','linen','textile','rug','floor','pot'];
+const css=document.createElement('style');document.head.appendChild(css);
+css.textContent=keys.map(k=>`.f-${k}{fill:var(--p-${k})}.s-${k}{stroke:var(--p-${k})}`).join('');
+let cur='terracotta';try{cur=localStorage.getItem('palette-chambre')||cur}catch(e){}
+if(!P.find(p=>p.id===cur))cur='terracotta';
+chips.innerHTML=P.map(p=>`<button type="button" data-id="${p.id}"><span style="background:linear-gradient(90deg,${p.c.accent} 50%,${p.c.wall} 50%)"></span>${p.nom}</button>`).join('');
+deck.innerHTML=P.map(p=>`<button type="button" class="card" data-id="${p.id}"><div class="strip"><i style="background:${p.c.accent}"></i><i style="background:${p.c.wall}"></i><i style="background:${p.c.textile}"></i></div><div class="txt"><h3>${p.nom}</h3><p>${p.amb}</p></div></button>`).join('');
+function show(id,scroll){
+  const p=P.find(x=>x.id===id);cur=id;
+  keys.forEach(k=>room.style.setProperty('--p-'+k,p.c[k]));
+  panel.innerHTML=`<div><h2 style="margin:0 0 4px">${p.nom}</h2><div class="mood">${p.amb}</div></div><p style="margin:0;font-size:15px">${p.d}</p><div class="sw">${p.r.map(([k,role,n])=>`<div><i style="background:${p.c[k]}"></i><span><b>${n}</b><small>${role}</small></span><code>${p.c[k]}</code></div>`).join('')}</div><p class="tip"><b>Conseil :</b> ${p.t}</p>`;
+  document.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+  try{localStorage.setItem('palette-chambre',id)}catch(e){}
+  if(scroll)room.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+}
+chips.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
+deck.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id,true)});
+show(cur);
+
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
+function calc(){
+  const v=id=>Math.max(0,parseFloat($(id).value.replace(',','.'))||0);
+  const L=v('L'),W=v('W'),H=v('H'),D=v('D'),N=v('N'),C=Math.max(1,v('C'));
+  const walls=Math.max(0,2*(L+W)*H-D*1.8-N*1.5),accent=W*H,rest=Math.max(0,walls-accent),ceil=L*W;
+  const lit=a=>a*C/10;
+  $('tot').textContent=fmt(lit(walls+ceil)*1.1)+' L';
+  $('tab').innerHTML=[['Mur d\'accent',accent],['Autres murs',rest],['Plafond',ceil]].map(([n,a])=>`<tr><td>${n} · ${fmt(a)} m²</td><td>${fmt(lit(a)*1.1)} L</td></tr>`).join('');
+}
+$('f').addEventListener('input',calc);$('f').addEventListener('submit',e=>e.preventDefault());calc();
+}
+</script>
+</body>
+</html>
