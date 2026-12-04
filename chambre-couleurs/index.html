@@ -60,7 +60,21 @@ input{font:16px Manrope,sans-serif;min-height:44px;border:1px solid var(--line);
 .res table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
 .res td{padding:8px 0;border-top:1px solid var(--line)}.res td:last-child{text-align:right;white-space:nowrap;font-weight:600}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
-@media(max-width:860px){.hero,.calc{grid-template-columns:1fr}}
+.lbl{font-weight:800;font-size:14px;margin:18px 0 -6px}
+.chips.txt button{padding:0 16px}
+.mgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+.mdeck{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.mcard{all:unset;cursor:pointer;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column}
+.mcard svg{display:block;width:100%;aspect-ratio:560/340}
+.mcard span{padding:10px 12px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.mcard small{color:var(--mute);font-weight:600;white-space:nowrap}
+.mcard:focus-visible{outline:3px solid #3b82f6}
+.mcard[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.how{background:var(--card);border-radius:18px;padding:24px;position:sticky;top:16px}
+.how ol{margin:8px 0 12px;padding-left:22px;font-size:15px}.how li{margin-bottom:6px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.meta span{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--bg)}
+@media(max-width:860px){.hero,.calc,.mgrid{grid-template-columns:1fr}.how{position:static}}
 @media(max-width:600px){.fields{grid-template-columns:1fr 1fr}.panel{padding:18px}}
 </style>
 </head>
@@ -79,6 +93,8 @@ input{font:16px Manrope,sans-serif;min-height:44px;border:1px solid var(--line);
   <defs>
     <linearGradient id="sun" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3ff"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>
+    <clipPath id="wallclip"><rect x="140" y="60" width="560" height="340"/></clipPath>
+    <linearGradient id="ombre" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" style="stop-color:var(--p-wall)"/><stop offset=".85" style="stop-color:var(--p-accent)"/></linearGradient>
     <pattern id="planks" width="80" height="520" patternUnits="userSpaceOnUse"><rect width="80" height="520" fill="none"/><line x1="0" y1="0" x2="0" y2="520" stroke="rgba(0,0,0,.08)" stroke-width="2"/></pattern>
   </defs>
   <polygon points="0,0 800,0 700,60 140,60" class="f-ceil"/>
@@ -86,7 +102,8 @@ input{font:16px Manrope,sans-serif;min-height:44px;border:1px solid var(--line);
   <polygon points="0,0 140,60 140,400 0,520" fill="rgba(0,0,0,.10)"/>
   <polygon points="800,0 700,60 700,400 800,520" class="f-wall"/>
   <polygon points="800,0 700,60 700,400 800,520" fill="rgba(0,0,0,.18)"/>
-  <rect x="140" y="60" width="560" height="340" class="f-accent"/>
+  <rect x="140" y="60" width="560" height="340" class="f-wall"/>
+  <g id="motif" clip-path="url(#wallclip)"></g>
   <!-- window on left wall -->
   <polygon points="30,95 110,125 110,300 30,330" class="f-trim"/>
   <polygon points="40,108 100,131 100,292 40,316" fill="url(#glass)"/>
@@ -128,9 +145,21 @@ input{font:16px Manrope,sans-serif;min-height:44px;border:1px solid var(--line);
   <g fill="#6d9b5f"><ellipse cx="648" cy="330" rx="8" ry="30" transform="rotate(-10 648 330)"/></g>
 </svg>
     </div>
+    <div class="lbl">Couleurs</div>
     <div class="chips" id="chips" role="group" aria-label="Choisir une palette"></div>
+    <div class="lbl">Motif sur le mur</div>
+    <div class="chips txt" id="mchips" role="group" aria-label="Choisir un motif"></div>
   </div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+</div></section>
+
+<section class="band" id="motifs"><div class="wrap">
+<h2>Des motifs à peindre sur le mur</h2>
+<p class="lead">Pas besoin de papier peint : avec du ruban de masquage et deux couleurs de votre palette, vous pouvez dessiner une arche, un soubassement ou des montagnes. Les aperçus prennent les couleurs de la palette choisie.</p>
+<div class="mgrid">
+  <div class="mdeck" id="mdeck"></div>
+  <aside class="how" id="how" aria-live="polite"></aside>
 </div>
 </div></section>
 
@@ -216,7 +245,7 @@ chips.innerHTML=P.map(p=>`<button type="button" data-id="${p.id}"><span style="b
 deck.innerHTML=P.map(p=>`<button type="button" class="card" data-id="${p.id}"><div class="strip"><i style="background:${p.c.accent}"></i><i style="background:${p.c.wall}"></i><i style="background:${p.c.textile}"></i></div><div class="txt"><h3>${p.nom}</h3><p>${p.amb}</p></div></button>`).join('');
 function show(id,scroll){
   const p=P.find(x=>x.id===id);cur=id;
-  keys.forEach(k=>room.style.setProperty('--p-'+k,p.c[k]));
+  keys.forEach(k=>document.documentElement.style.setProperty('--p-'+k,p.c[k]));
   panel.innerHTML=`<div><h2 style="margin:0 0 4px">${p.nom}</h2><div class="mood">${p.amb}</div></div><p style="margin:0;font-size:15px">${p.d}</p><div class="sw">${p.r.map(([k,role,n])=>`<div><i style="background:${p.c[k]}"></i><span><b>${n}</b><small>${role}</small></span><code>${p.c[k]}</code></div>`).join('')}</div><p class="tip"><b>Conseil :</b> ${p.t}</p>`;
   document.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
   try{localStorage.setItem('palette-chambre',id)}catch(e){}
@@ -225,6 +254,70 @@ function show(id,scroll){
 chips.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id)});
 deck.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)show(b.dataset.id,true)});
 show(cur);
+
+const stripes=Array.from({length:10},(_,i)=>`<rect x="${140+i*56}" y="60" width="28" height="340" class="f-accent"/>`).join('');
+const M=[
+ {id:'plein',nom:'Mur plein',niv:'Facile',tps:'½ journée',
+  d:'Tout le mur derrière le lit dans la couleur d\'accent. Le plus simple, et toujours réussi.',
+  mat:'Rouleau, ruban de masquage pour les angles',
+  st:['Protégez le plafond et les murs voisins avec du ruban de masquage.','Faites d\'abord les bords au pinceau (« rechampir »), puis le centre au rouleau.','Deux couches, en laissant sécher entre les deux.'],
+  s:'<rect x="140" y="60" width="560" height="340" class="f-accent"/>'},
+ {id:'demi',nom:'Soubassement',niv:'Facile',tps:'½ journée',
+  d:'La couleur seulement en bas du mur, jusqu\'à environ 1,20 m. Ça agrandit la pièce et protège le mur des frottements.',
+  mat:'Niveau à bulle ou laser, mètre, ruban de masquage',
+  st:['Tracez une ligne horizontale à 1,10–1,30 m du sol au niveau à bulle.','Posez le ruban au-dessus de la ligne et appuyez bien les bords.','Peignez la partie basse, retirez le ruban quand la peinture est encore un peu fraîche.','En option : collez une baguette en bois peinte sur la ligne.'],
+  s:'<rect x="140" y="250" width="560" height="150" class="f-accent"/><rect x="140" y="246" width="560" height="5" class="f-trim"/>'},
+ {id:'arche',nom:'Arche peinte',niv:'Moyen',tps:'1 journée',
+  d:'Une arche derrière le lit qui fait office de tête de lit. Très tendance, et elle structure la pièce.',
+  mat:'Ficelle, crayon, clou ou punaise, ruban de masquage souple, petit pinceau',
+  st:['Marquez la largeur de l\'arche : un peu plus large que le lit (environ 20 cm de chaque côté).','Plantez une punaise au centre, à la hauteur où l\'arrondi commence. Attachez une ficelle de la longueur du rayon et tracez le demi-cercle au crayon.','Tracez les deux côtés droits jusqu\'au sol au niveau.','Peignez l\'arrondi au petit pinceau, puis remplissez au rouleau.'],
+  s:'<path d="M290 400V200a130 130 0 0 1 260 0V400Z" class="f-accent"/>'},
+ {id:'bande',nom:'Bande tête de lit',niv:'Facile',tps:'½ journée',
+  d:'Un grand rectangle de couleur derrière le lit, du sol au plafond. Il remplace une tête de lit et allonge visuellement la pièce.',
+  mat:'Niveau, mètre, ruban de masquage',
+  st:['Mesurez la largeur du lit et ajoutez 20 à 40 cm de chaque côté.','Tracez deux lignes verticales au niveau, du sol au plafond.','Masquez à l\'extérieur des lignes et peignez la bande.'],
+  s:'<rect x="280" y="60" width="280" height="340" class="f-accent"/>'},
+ {id:'diag',nom:'Diagonale',niv:'Facile',tps:'½ journée',
+  d:'Une coupe en biais à travers le mur : moderne et dynamique, elle fonctionne bien dans une chambre d\'ado ou sous une pente de toit.',
+  mat:'Ruban de masquage, mètre, crayon',
+  st:['Marquez un point bas sur un côté du mur et un point haut sur l\'autre.','Reliez-les avec le ruban de masquage tendu bien droit.','Peignez la partie basse, retirez le ruban délicatement.'],
+  s:'<polygon points="140,400 140,250 700,120 700,400" class="f-accent"/>'},
+ {id:'soleil',nom:'Soleil couchant',niv:'Moyen',tps:'1 journée',
+  d:'Deux cercles superposés qui se lèvent derrière le lit, avec la couleur d\'accent et la touche de 10 %. Chaleureux et graphique.',
+  mat:'Ficelle, crayon, punaise, petit pinceau à rechampir',
+  st:['Placez la punaise au centre, derrière la tête de lit.','Tracez le grand cercle avec la ficelle, puis le petit avec une ficelle plus courte.','Peignez le grand cercle, laissez sécher, puis peignez le petit par-dessus.'],
+  s:'<circle cx="420" cy="290" r="175" class="f-accent"/><circle cx="420" cy="290" r="110" class="f-textile"/>'},
+ {id:'montagnes',nom:'Montagnes',niv:'Avancé',tps:'1 à 2 jours',
+  d:'Deux chaînes de montagnes en couleurs superposées. Un vrai décor, parfait pour une chambre d\'enfant ou un esprit nature.',
+  mat:'Ruban de masquage, crayon, petit rouleau, pinceau',
+  st:['Dessinez les sommets au crayon : la chaîne du fond plus haute, celle de devant plus basse.','Masquez et peignez d\'abord la chaîne du fond.','Après séchage, masquez et peignez la chaîne de devant dans la deuxième couleur.','Retouchez les pointes au pinceau.'],
+  s:'<polygon points="140,400 140,290 260,190 380,300 520,160 700,320 700,400" class="f-accent"/><polygon points="140,400 140,350 300,265 460,360 600,280 700,340 700,400" class="f-textile"/>'},
+ {id:'rayures',nom:'Rayures',niv:'Moyen',tps:'1 journée',
+  d:'Des bandes verticales régulières : elles font paraître le plafond plus haut. Plus élégant avec deux tons proches.',
+  mat:'Niveau laser ou fil à plomb, ruban de masquage, mètre',
+  st:['Choisissez une largeur (15 à 30 cm) et marquez les repères en haut et en bas du mur.','Posez le ruban verticalement en vous aidant du niveau.','Peignez une bande sur deux, retirez le ruban encore frais.'],
+  s:stripes},
+ {id:'ombre',nom:'Dégradé',niv:'Avancé',tps:'1 journée',
+  d:'Le mur passe doucement de la couleur claire en haut à la couleur d\'accent en bas. Très doux et apaisant.',
+  mat:'Trois pots (clair, mélange moitié-moitié, foncé), large brosse sèche',
+  st:['Divisez le mur en trois bandes horizontales.','Peignez chaque bande avec sa couleur, sans attendre le séchage.','Pendant que c\'est frais, fondez les jonctions avec une brosse sèche en croisant les passages.'],
+  s:'<rect x="140" y="60" width="560" height="340" fill="url(#ombre)"/>'}
+];
+let mcur='plein';try{mcur=localStorage.getItem('motif-chambre')||mcur}catch(e){}
+if(!M.find(m=>m.id===mcur))mcur='plein';
+const g=id=>document.getElementById(id),mchips=g('mchips'),mdeck=g('mdeck'),how=g('how'),motif=g('motif');
+mchips.innerHTML=M.map(m=>`<button type="button" data-m="${m.id}">${m.nom}</button>`).join('');
+mdeck.innerHTML=M.map(m=>`<button type="button" class="mcard" data-m="${m.id}"><svg viewBox="140 60 560 340" aria-hidden="true"><rect x="140" y="60" width="560" height="340" class="f-wall"/>${m.s}<rect x="300" y="300" width="240" height="100" rx="12" class="f-head" opacity=".9"/></svg><span>${m.nom}<small>${m.niv}</small></span></button>`).join('');
+function showM(id){
+  const m=M.find(x=>x.id===id);mcur=id;
+  motif.innerHTML=m.s;
+  how.innerHTML=`<h3>${m.nom}</h3><div class="meta"><span>${m.niv}</span><span>${m.tps}</span></div><p style="font-size:15px">${m.d}</p><b style="font-size:14px">Matériel</b><p style="font-size:15px">${m.mat}</p><b style="font-size:14px">Étapes</b><ol>${m.st.map(s=>`<li>${s}</li>`).join('')}</ol><p class="note" style="margin:0">Astuce : pour des bords nets, passez d'abord une fine couche de la couleur du fond sur le bord du ruban, puis votre couleur.</p>`;
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===id));
+  try{localStorage.setItem('motif-chambre',id)}catch(e){}
+}
+mchips.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)showM(b.dataset.m)});
+mdeck.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)showM(b.dataset.m)});
+showM(mcur);
 
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
 function calc(){
